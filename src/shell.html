@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Impact Business Network</title>
+<meta name="description" content="Impact Business Network is being built: a free network of local businesses that send each other work, with free guides for anyone starting a business.">
+<link rel="canonical" href="{{SITE_URL}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Impact Business Network">
+<meta property="og:description" content="Impact Business Network is being built: a free network of local businesses that send each other work, with free guides for anyone starting a business.">
+<meta property="og:url" content="{{SITE_URL}}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231838B4'/%3E%3Ccircle cx='12.5' cy='19' r='7.6' fill='none' stroke='%23FFDB1F' stroke-width='2.8'/%3E%3Ccircle cx='12.5' cy='19' r='3.2' fill='%23FFDB1F'/%3E%3Ccircle cx='25.2' cy='7.4' r='3.5' fill='%23FFF'/%3E%3C/svg%3E">
+<script>
+var L10N={};function TL(s){if(!s||!L10N.exact){return s;}if(L10N.exact[s]){return L10N.exact[s];}for(var i=0;i<L10N.patterns.length;i++){var p=L10N.patterns[i],m=new RegExp(p[0]).exec(s);if(m){return p[1].replace(/\{(\d)\}/g,function(_,n){return m[+n];});}}return s;}
+document.documentElement.className+=' js';</script>
+{{FONTS}}
+<style>
+/* Until the real typeface arrives, headlines borrow a bold face the visitor already has, shrunk a little so
+   a wider face still keeps to the headline's column. */
+@font-face{font-family:"Headline Stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Neue Bold"),local("HelveticaNeue-Bold"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"),local("LiberationSans-Bold");font-weight:800;size-adjust:86%}
+:root{
+  /* A yellow ball represents a job passing from one business to another.
+     Layout: full-bleed bands in blue, white, black and yellow; left aligned; one sticky header.
+     The page says what is being built. A dashed pill marks anything planned; a solid one, what exists. */
+  --paper:#1838B4;
+  --paper-deep:#102A8F;
+  --ink:#000000;
+  --ink-soft:#2E3654;
+  --sheet:#FFFFFF;
+  --mist:#DCE3F8;
+  --pop:#FFDB1F;
+  --pop-shade:#F1C900;
+  --bad:#A30D0D;
+  --display:"Bricolage Grotesque","Arial Narrow","Headline Stand-in","Helvetica Neue",Arial,sans-serif;
+  --text:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --gutter:1.25rem;
+  --stick:4.5rem;
+  --tagc:var(--pop);   /* the color of a "Draft" tag: set by whatever it sits on */
+  color-scheme:light;
+}
+@media(min-width:48rem){:root{--gutter:2.5rem}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--sheet);font-family:var(--text);font-size:1rem;line-height:1.45;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:.08em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+section[id]{scroll-margin-top:var(--stick)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:74rem;margin-inline:auto;padding-inline:var(--gutter)}
+.d{font-family:var(--display);font-weight:800;font-stretch:75%;letter-spacing:-.01em}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.skip{position:absolute;left:-999rem;top:.5rem;z-index:40;padding:.5rem .9rem;border-radius:.5rem;background:var(--pop);color:var(--ink);font-weight:700}
+.skip:focus{left:var(--gutter)}
+
+/* Buttons. Black with yellow words on white and yellow; yellow on blue and black; a white outline on blue. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.55rem 1.1rem;border:3px solid var(--ink);border-radius:.5rem;background:var(--ink);color:var(--pop);font-size:1rem;font-weight:700;line-height:1.1;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--paper);border-color:var(--paper);color:var(--sheet)}
+.btn.y{background:var(--pop);border-color:var(--pop);color:var(--ink)}
+.btn.y:hover{background:var(--sheet);border-color:var(--sheet);color:var(--ink)}
+.btn.w{background:transparent;border-color:var(--sheet);color:var(--sheet)}
+.btn.w:hover{background:var(--sheet);border-color:var(--sheet);color:var(--ink)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--ink);border-color:var(--ink);color:var(--pop)}
+.btn[disabled]{opacity:.6;cursor:progress}
+
+/* Header: the same black bar as Solutions. */
+.head{position:sticky;top:0;z-index:30;background:var(--ink);color:var(--pop)}
+.head-in{display:flex;align-items:center;gap:.75rem;min-height:3.5rem}
+.brand{display:flex;align-items:center;gap:.5rem;margin-right:auto;text-decoration:none}
+.logo{width:2.5rem;height:2rem;flex:none}
+.brand-name{display:grid}
+.brand-name b{font-size:1.5rem;line-height:.85}
+.brand-name span{font-size:.6875rem;font-weight:600;line-height:1.25;white-space:nowrap}
+.nav{display:none}
+.nav a{padding:.45rem .75rem;border-radius:.5rem;font-size:.9375rem;font-weight:600;text-decoration:none}
+.nav a:hover{background:rgba(255,219,31,.2)}
+.head .btn{min-height:2.25rem;padding:.35rem .8rem;border-width:2px;font-size:.9375rem;white-space:nowrap}
+@media(max-width:24.4rem){.head-in{gap:.5rem}.head .btn{padding-inline:.6rem;font-size:.875rem}}
+@media(max-width:21.9rem){.head .btn{display:none}}
+a.lang{color:var(--pop);font-weight:700;font-size:.9375rem;padding:.5rem .25rem;text-decoration:none}a.lang:hover{text-decoration:underline}
+.menu-btn{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:2px solid var(--pop);border-radius:.5rem;background:transparent;color:var(--pop);cursor:pointer}
+.menu-btn .ico{width:1.25rem;height:1.25rem}
+.menu-btn[aria-expanded="true"] .i-open,.menu-btn[aria-expanded="false"] .i-shut{display:none}
+.menu{position:absolute;inset:100% 0 auto;display:grid;max-height:calc(100vh - 3.5rem);overflow-y:auto;padding:.25rem var(--gutter) 1rem;border-top:2px solid rgba(255,219,31,.3);background:var(--ink);box-shadow:0 1rem 1.5rem rgba(0,0,0,.3)}
+.menu a{padding:.62rem 0;border-bottom:2px dotted rgba(255,219,31,.45);font-size:1.5rem;line-height:1;text-decoration:none}
+@media(min-width:68rem){.nav{display:flex;gap:.125rem}.menu-btn{display:none}.menu{display:none!important}}
+html:not(.js) .menu-btn{display:none}
+
+/* What exists and what is planned. A notice under the header says whether the network has opened. Every
+   planned item carries a dashed pill, and the one thing available today carries a solid one. */
+.notice{background:var(--sheet);color:var(--ink);border-bottom:3px dashed var(--ink);font-size:.9375rem}
+.notice .wrap{padding-block:.6rem}
+.notice a{font-weight:700}
+.mark{display:inline-block;justify-self:start;padding:.12rem .55rem .16rem;border:2px dashed var(--tagc);border-radius:99rem;color:var(--tagc);font-family:var(--text);font-stretch:100%;font-size:.75rem;font-style:normal;font-weight:700;line-height:1.2;letter-spacing:0;white-space:nowrap}
+.mark.now{border-style:solid;background:var(--tagc);color:var(--sheet)}
+
+/* Bands: blue by default, then white, black and yellow. */
+.band{padding-block:3rem}
+.band-head{display:grid;gap:.6rem;max-width:44rem;margin-bottom:1.75rem}
+.band-head h2{font-size:clamp(2.25rem,8vw,3.5rem);line-height:.92;letter-spacing:-.018em;color:var(--pop);text-wrap:balance}
+.band-head p{font-size:1.0625rem;font-weight:500;text-wrap:pretty}
+.band.sheet{background:var(--sheet);color:var(--ink);--tagc:var(--paper)}
+.band.ink{background:var(--ink);color:var(--pop)}
+.band.pop{background:var(--pop);color:var(--ink);--tagc:var(--ink)}
+.band.sheet .band-head h2,.band.pop .band-head h2{color:var(--ink)}
+.band.sheet :focus-visible{outline-color:var(--paper)}
+.band.pop :focus-visible{outline-color:var(--ink)}
+.band.pop .band-head a{font-weight:700}
+@media(min-width:48rem){.band{padding-block:4rem}}
+
+/* Hero. The scene is the Solutions dot field with a neighborhood standing in it. On a wide screen it fills
+   the whole hero and the words sit on top at the left, where the scene keeps its dots clear of them.
+   On a narrower one the scene follows the words. */
+.hero{position:relative;overflow:hidden;isolation:isolate;--h1:clamp(3.25rem,15.5vw,6rem)}
+.hero-in{position:relative;z-index:2;padding-block:2rem .25rem;pointer-events:none}
+.hero-copy{width:fit-content;max-width:100%;pointer-events:auto}
+.hero h1{font-size:var(--h1);line-height:.86;letter-spacing:-.022em;color:var(--pop)}
+.hero h1 span{display:block}
+.lede{max-width:34rem;margin-top:1.25rem;font-size:1.125rem;line-height:1.38;font-weight:450}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}
+.net{position:relative}
+.net-view{position:relative;height:clamp(25rem,118vw,31rem)}
+.net-view canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Until the 3D scene is running, or if it cannot run: the Solutions dot pattern along the bottom, a flat
+   drawing of the links, and the labels placed by the stylesheet. */
+.net-view::before{content:"";position:absolute;inset:auto 0 0;height:42%;background:radial-gradient(circle,var(--ink) 0 26%,transparent 28%) 0 0/1.75rem 1.75rem;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 80%);mask-image:linear-gradient(to bottom,transparent 0,#000 80%)}
+.net.is-live .net-view::before{display:none}
+.net-stage{position:absolute;inset:calc(8.25rem + 5%) 9% 13% 9%;pointer-events:none}
+.net-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--sheet);stroke-linecap:round}
+.net-links line{stroke-width:4;stroke-dasharray:.01 10}
+.net-links .nd-a{stroke-width:30}
+.net-links .nd-b{stroke:var(--paper);stroke-width:20}
+.net-links .nd-c{stroke-width:9}
+.net.is-live .net-links{display:none}
+/* A business's label: a boxed ad, shrunk. It is a button once the scene is running. */
+.tag{position:absolute;left:calc(var(--u)*100% + var(--dx)*1.2rem);top:calc((1 - var(--v))*100% + var(--dy)*1.2rem);transform:translate(calc((var(--dx) - 1)*50%),calc((var(--dy) - 1)*50%));display:inline-flex;align-items:center;gap:.35rem;margin:0;padding:.16rem .45rem .2rem;border:2px solid var(--ink);border-radius:0;background:var(--sheet);color:var(--ink);box-shadow:.19rem .19rem 0 var(--ink);font-size:.75rem;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tag::after{content:"";position:absolute;inset:-.5rem}
+.tag:disabled{color:var(--ink);cursor:default}
+.tag:not(:disabled):hover,.tag.is-hit{background:var(--pop)}
+.net.is-live .tag{left:0;top:0}
+/* How many jobs a business has been sent. An empty count is an outline; it fills in with the first job. */
+.tag-n{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;padding:0 .28rem;border-radius:99rem;background:var(--ink);color:var(--pop);font-size:.6875rem;font-style:normal;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tag-n[data-none]{background:transparent;color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px var(--ink-soft)}
+@media(prefers-reduced-motion:no-preference){.tag{transition:background-color .5s}.tag.is-hit{transition:none}.tag-n{transition:transform .35s}.tag.is-hit .tag-n{transform:scale(1.35);transition:none}}
+/* On a small screen a label shows only the trade. The owner's part stays for screen readers. */
+@media(max-width:47.99rem){.tag-first{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(min-width:48rem){.tag{font-size:.8125rem}}
+/* What the scene writes down, in a boxed ad of its own, above the neighborhood where the dots have thinned out. */
+.net-cap{position:absolute;left:var(--gutter);right:var(--gutter);top:1.25rem;z-index:1;display:grid;gap:.15rem;max-width:27rem;padding:.5rem .7rem .55rem;border:3px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:.3rem .3rem 0 var(--ink);font-size:.8125rem;line-height:1.3}
+.net-cap b{font-size:.9375rem;line-height:1.25}
+.net:not(.is-live) .net-how{display:none}
+@media(min-width:77rem){
+  /* --sl is where the neighborhood starts: just right of the words, wherever the page puts them. */
+  .hero{--h1:clamp(4.75rem,7vw,6.25rem);--sl:calc(max(0px,(100% - 74rem)/2) + var(--gutter) + 40.5rem)}
+  .hero-in{padding-block:2.75rem clamp(8.5rem,19vh,11.5rem)}
+  .net{position:absolute;inset:0;z-index:1}
+  .net-view{position:absolute;inset:0;height:auto}
+  .net-view::before{height:clamp(7rem,17vh,10rem)}
+  .net-stage{inset:31% auto 17% var(--sl);width:min(calc(100% - var(--sl) - 3.5rem),38rem)}
+  .net-cap{left:auto;right:max(var(--gutter),calc((100% - 74rem)/2 + var(--gutter)));top:1.5rem;width:min(24rem,36%)}
+}
+
+/* How a job gets counted: three steps and the rules, beside a till slip. */
+.count{display:grid;gap:2.5rem}
+.count-l{display:contents}
+.count .flow{order:1}
+.count .slip{order:2}
+.count .facts{order:3;margin-top:.5rem}
+@media(min-width:56rem){
+  .count{grid-template-columns:minmax(0,1fr) minmax(0,24rem);column-gap:4rem;align-items:start}
+  .count-l{display:grid;gap:2.75rem}
+  .count .facts{grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:0}
+}
+.flow{position:relative;display:grid;gap:1.75rem;counter-reset:step}
+.flow::before{content:"";position:absolute;top:1.75rem;bottom:1.75rem;left:calc(1.75rem - 2px);border-left:4px dotted var(--ink)}
+.flow li{counter-increment:step;position:relative;display:grid;grid-template-columns:3.5rem minmax(0,1fr);column-gap:.9rem;row-gap:.25rem;align-items:start}
+.flow-ico{grid-row:1/span 2;display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:50%;background:var(--paper);color:var(--pop)}
+.flow-ico .ico{width:1.75rem;height:1.75rem}
+.flow h3{padding-top:.3rem;font-size:1.25rem;font-weight:700;line-height:1.2}
+.flow h3::before{content:counter(step) ". ";color:var(--paper)}
+.flow p{grid-column:2;max-width:30rem;line-height:1.4;color:var(--ink-soft)}
+/* Kinds of entry, not steps: no numbers and no line joining them. The one that rests on the member's word is drawn dashed. */
+.flow.kinds::before{content:none}
+.flow.kinds h3::before{content:none}
+.flow.kinds [data-kind="said"] .flow-ico{background:var(--sheet);color:var(--paper);border:3px dashed var(--paper)}
+
+.slip{position:relative;padding:1.25rem 1.15rem 1.6rem;background:var(--sheet);color:var(--ink);--tagc:var(--paper);
+  filter:drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(.4rem .4rem 0 var(--ink))}
+.slip::after{content:"";position:absolute;left:0;right:0;top:100%;height:.6rem;
+  background:conic-gradient(from -45deg at 50% 100%,var(--sheet) 90deg,transparent 0) 0 0/1.2rem 100% repeat-x}
+.slip-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.25rem .75rem;padding-bottom:.8rem;border-bottom:3px dashed var(--ink)}
+.slip-head h3{font-size:2.5rem;line-height:.88;letter-spacing:-.015em}
+.slip-sub{grid-column:1/-1;font-size:.875rem;font-weight:700;color:var(--paper)}
+.saved{align-self:center;padding:.2rem .6rem;border-radius:99rem;background:var(--paper);color:var(--sheet);font-size:.8125rem;font-weight:700;white-space:nowrap}
+.rows li{display:grid;align-items:center;gap:.25rem .6rem;padding:.65rem 0;border-bottom:2px dotted var(--ink)}
+.rows .nm{font-weight:700;line-height:1.2}
+.rows .nm small{display:block;margin-top:.15rem;font-size:.8125rem;font-weight:500;color:var(--ink-soft)}
+.rows .pr{min-width:3.4rem;font-family:var(--display);font-weight:800;font-stretch:75%;font-size:1.375rem;line-height:1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-rows li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm pr" "how how"}
+.st-rows .nm{grid-area:nm}
+.st-rows .pr{grid-area:pr}
+.st-rows .how{grid-area:how;justify-self:start}
+.rows .pr.none{min-width:0;font-family:var(--text);font-stretch:100%;font-size:.8125rem;font-weight:600;color:var(--ink-soft)}
+/* How far a line got. Solid for a payment a record shows, dashed for the member's word, plain for a lead and no more. */
+.how{padding:.16rem .6rem .2rem;border:2px solid var(--paper);border-radius:99rem;color:var(--paper);font-size:.75rem;font-weight:700;line-height:1.2;white-space:nowrap}
+[data-kind="paid"] .how{background:var(--paper);color:var(--sheet)}
+[data-kind="said"] .how{border-style:dashed}
+[data-kind="lead"] .how{border-color:var(--ink-soft);color:var(--ink-soft)}
+.slip-tot{display:grid;gap:.55rem;margin-top:1rem}
+.slip-tot div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1rem}
+.slip-tot dt{font-weight:600}
+.slip-tot dd{font-family:var(--display);font-weight:800;font-stretch:75%;font-size:2.375rem;line-height:1;font-variant-numeric:tabular-nums}
+.slip-tot .lesser dd{font-size:1.375rem}
+.slip-tot .lesser,.slip-tot .ver{padding-top:.5rem;border-top:2px dotted var(--ink)}
+.slip-tot .lesser+.lesser{padding-top:0;border-top:0}
+/* Yellow means work arriving, so only money a record shows gets the highlighter. The member's word is underlined in dashes. */
+.slip-tot .ver dd{padding-inline:.2rem;background:linear-gradient(transparent 14%,var(--pop) 14% 92%,transparent 92%)}
+.slip-tot .said dd{font-size:1.75rem;border-bottom:3px dashed var(--paper)}
+.small{font-size:.8125rem;color:var(--ink-soft)}
+.slip .small{margin-top:.85rem}
+.slip .small+.small{margin-top:.4rem}
+
+/* Short facts in a row: what members get, the counting rules, how the network stays free. */
+.facts{display:grid;gap:1rem;margin-top:2.75rem}
+@media(min-width:44rem){.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}}
+.facts li{display:grid;align-content:start;justify-items:start;gap:.4rem;padding-top:.75rem;border-top:2px dotted var(--ink)}
+.facts b{font-family:var(--display);font-weight:800;font-stretch:75%;font-size:1.625rem;line-height:.95;letter-spacing:-.01em}
+.facts span{font-size:.9375rem;font-weight:500;text-wrap:pretty}
+.facts .mark{margin-top:.2rem}
+.facts.flat{margin-top:0}
+@media(min-width:44rem){.facts.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:68rem){.facts.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.facts.dark li{border-top-color:rgba(255,219,31,.65)}
+.facts.onblue li{border-top-color:rgba(255,255,255,.6)}
+.facts.onblue b{color:var(--pop)}
+.after{max-width:44rem;margin-top:1.75rem;font-size:.9375rem;font-weight:500;text-wrap:pretty}
+
+/* The three levels: boxed ads on black. Found, which opens first, is the solid one. Growing and Run are
+   drawn in outline, because they are not built yet. */
+.tiers{display:grid;gap:.875rem}
+@media(min-width:56rem){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tier{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;padding:1.1rem 1rem 1.15rem;border:3px solid var(--sheet);background:var(--sheet);color:var(--ink);--tagc:var(--paper)}
+.tier.later{border-color:var(--pop);border-style:dashed;background:transparent;color:var(--pop);--tagc:var(--pop)}
+.tier h3{font-size:2.75rem;line-height:.86;letter-spacing:-.018em}
+.tier-for{font-size:1.125rem;font-weight:700;line-height:1.25}
+.tier-pr{font-size:2.25rem;line-height:.9}
+.tier-what{line-height:1.42;text-wrap:pretty}
+.tier.later .tier-what{color:var(--sheet)}
+.tier .mark{margin-top:auto}
+
+/* The resource center: one boxed ad per shelf. */
+.shelves{display:grid;gap:1rem}
+@media(min-width:36rem){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:62rem){.shelves{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shelf{display:grid;align-content:start;gap:.5rem;padding:1rem 1rem 1.1rem;border:3px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:.3rem .3rem 0 var(--ink);--tagc:var(--paper)}
+.shelf h3{font-size:1.875rem;line-height:.95}
+.shelf p{font-weight:500;line-height:1.4;text-wrap:pretty}
+.shelf .mark{margin-top:.15rem}
+
+/* Newcomer assistance: the yellow band. The totals are published even while they are zero. */
+.fund{display:grid;gap:2.25rem}
+@media(min-width:56rem){.fund{grid-template-columns:minmax(0,1fr) minmax(0,23rem);column-gap:4.5rem;align-items:start}}
+.fund .band-head{margin-bottom:0}
+.fund .facts{margin-top:1.75rem}
+.fund-tot{display:flex;flex-wrap:wrap;gap:1.25rem 3.5rem;margin-top:2rem}
+.fund-tot dt{font-size:.9375rem;font-weight:600}
+.fund-tot dd{font-size:clamp(3.75rem,13vw,5.5rem);line-height:.9;font-variant-numeric:tabular-nums}
+.fund-asof{max-width:40rem;margin-top:1rem;font-size:.875rem;font-weight:500}
+/* A boxed ad: sponsoring a newcomer. */
+.box{display:grid;gap:.75rem;justify-items:start;padding:1.25rem;border:3px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:.4rem .4rem 0 var(--ink);--tagc:var(--paper)}
+.box h3{font-size:2rem;line-height:.95}
+.box p{font-weight:500;text-wrap:pretty}
+.box :focus-visible{outline-color:var(--paper)}
+
+.neighbors{display:block;width:100%;max-width:28rem;height:auto;align-self:center;justify-self:center}
+.pair{display:grid;gap:2.25rem}
+@media(min-width:56rem){.pair{grid-template-columns:minmax(0,1fr) minmax(0,23rem);column-gap:4.5rem;align-items:start}}
+.pair-l{display:grid;gap:.9rem;justify-items:start}
+.pair-l h3{font-size:2rem;line-height:.95;color:var(--pop)}
+.pair-l p{max-width:38rem;font-weight:500;text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips li{padding:.3rem .8rem .36rem;border:2px solid var(--sheet);border-radius:99rem;font-size:.9375rem;font-weight:700}
+
+/* Join */
+.join{display:grid;gap:1.5rem}
+@media(min-width:60rem){.join{grid-template-columns:minmax(0,21rem) minmax(0,1fr);column-gap:4.5rem;align-items:start}.join>div:first-child{position:sticky;top:calc(var(--stick) + .5rem)}}
+.join .band-head{margin-bottom:1rem}
+.demo{max-width:46rem;padding:.75rem .9rem;border:2px dashed var(--paper);border-radius:.5rem;background:var(--sheet);font-size:.9375rem}
+.demo+.demo{margin-top:.75rem}
+.panel{padding:1.1rem;border:3px solid var(--ink);border-radius:.75rem;background:var(--sheet)}
+.inp{width:100%;min-width:0;min-height:3rem;padding:.55rem .8rem;border:3px solid var(--ink);border-radius:.5rem;background:var(--sheet);color:var(--ink);font-size:1.0625rem;font-weight:500;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:var(--ink-soft);opacity:.75}
+.inp:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+.inp[aria-invalid="true"]{border-color:var(--bad)}
+/* A field that holds the made-up member: dashed like everything planned, and plainly not for typing in. */
+.inp[readonly],select.inp:disabled{border-style:dashed;border-color:var(--paper);background-color:transparent;color:var(--ink);opacity:1;cursor:default}
+select.inp:disabled{background-image:none}
+.jn-h+.hint{margin:-.25rem 0 .8rem}
+textarea.inp{min-height:5.5rem;line-height:1.4;resize:vertical}
+select.inp{padding-right:2.5rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 18l14 14 14-14'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;background-size:1.1rem}
+.jn-form{display:grid;gap:1.25rem}
+.jn-form label{font-size:.875rem;font-weight:700}
+.jn-f label span{font-weight:500;color:var(--ink-soft)}
+.wants{display:grid;gap:.5rem;min-width:0;padding:0;border:0}
+.wants legend,.jn-h{padding:0;margin-bottom:.6rem;font-family:var(--display);font-weight:800;font-stretch:75%;font-size:1.625rem;line-height:1;letter-spacing:-.01em}
+.wants legend span{font-family:var(--text);font-stretch:100%;font-size:.875rem;font-weight:500;letter-spacing:0;color:var(--ink-soft)}
+.wants .hint{margin:-.25rem 0 .15rem}
+.want{display:flex;align-items:flex-start;gap:.7rem;padding:.6rem .8rem;border:3px solid var(--ink);border-radius:.5rem;line-height:1.3;cursor:pointer}
+.jn-form .want{font-size:1rem}
+.want input{-webkit-appearance:none;appearance:none;width:1.3rem;height:1.3rem;flex:none;margin:0;border:3px solid var(--ink);border-radius:.25rem;background:var(--sheet);cursor:pointer}
+.want input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23FFDB1F' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 25l10 10 20-22'/%3E%3C/svg%3E") center/90% no-repeat}
+.want:has(input:checked){background:var(--pop);box-shadow:.3rem .3rem 0 var(--ink)}
+.jn-fields{display:grid;gap:.9rem 1rem}
+@media(min-width:40rem){.jn-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.jn-wide{grid-column:1/-1}}
+.jn-f{display:grid;gap:.35rem;align-content:start}
+.hint{font-size:.8125rem;font-weight:500;color:var(--ink-soft)}
+.err{font-size:.8125rem;font-weight:700;color:var(--bad)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.jn-form .btn{justify-self:start}
+.done{display:grid;gap:.9rem;justify-items:start;max-width:44rem;border-color:var(--paper);box-shadow:.45rem .45rem 0 var(--paper)}
+.done h3{font-size:clamp(2rem,7vw,3rem);line-height:.95}
+.done h3:focus{outline:0}
+.done .when{font-size:1.25rem;font-weight:700;line-height:1.25}
+.done dl{display:grid;gap:.5rem;width:100%;padding-block:.9rem;border-block:2px dotted var(--ink)}
+.done dt{font-size:.75rem;font-weight:700;color:var(--ink-soft)}
+.done dd{font-weight:500;overflow-wrap:anywhere}
+
+/* Footer: black. */
+.foot{background:var(--ink);color:var(--pop)}
+.foot .wrap{display:grid;gap:1.75rem;padding-block:2.75rem 2rem}
+@media(min-width:48rem){.foot .wrap{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));column-gap:2.5rem}.foot .wrap.has-contact{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}.fine{grid-column:1/-1}}
+.foot h2{font-size:1.375rem;line-height:1}
+.foot ul{display:grid;gap:.45rem;margin-top:.7rem;font-weight:500}
+.foot p{max-width:24rem;margin-top:.7rem;font-size:.9375rem}
+.foot dl{display:grid;gap:.8rem;margin-top:.7rem}
+.foot dt{font-size:.8125rem;font-weight:600}
+.foot dd{margin-top:.3rem}
+.fine{max-width:none!important;margin-top:0!important;padding-top:1rem;border-top:2px dotted var(--pop);font-size:.8125rem!important}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-reach" viewBox="0 0 48 48"><path d="M8 9h32a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H23l-9 8v-8H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z"/><path d="M14 18h20M14 25h12"/></symbol>
+  <symbol id="i-done" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M15 24.5l6.5 6.5L34 18"/></symbol>
+  <symbol id="i-said" viewBox="0 0 48 48"><path d="M9 39l3-11L32 8l8 8-20 20-11 3z"/><path d="M27 13l8 8"/></symbol>
+  <symbol id="i-slip" viewBox="0 0 48 48"><path d="M12 5h17l9 9v26a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path d="M28 5v10h10M16 24h16M16 31h16M16 37h9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 48 48"><path d="M7 13h34M7 24h34M7 35h34"/></symbol>
+  <symbol id="i-close" viewBox="0 0 48 48"><path d="M10 10l28 28M38 10L10 38"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="head" id="head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="Impact Business Network, top of the page">
+      <svg class="logo" viewBox="0 0 40 32" aria-hidden="true"><circle cx="13" cy="18" r="10.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="13" cy="18" r="4.6" fill="currentColor"/><circle cx="25.2" cy="10.7" r="1.15" fill="currentColor"/><circle cx="27.6" cy="9.3" r="1.15" fill="currentColor"/><circle cx="33.6" cy="5.8" r="4" fill="currentColor"/></svg>
+      <span class="brand-name"><b class="d">Impact</b><span>Business Network</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#network">The network</a>
+      <a href="#learn">Guides</a>
+      <a href="#levels">Levels</a>
+      <a href="#count">Referrals</a>
+      <a href="#fund">Newcomers</a>
+    </nav>
+    <a class="lang" data-lang-switch href="es/" hreflang="es" lang="es">Español</a>
+    <a class="btn y" id="head-join" href="#join">{{HEAD_JOIN}}</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+      <svg class="ico i-open" aria-hidden="true"><use href="#i-menu"/></svg>
+      <svg class="ico i-shut" aria-hidden="true"><use href="#i-close"/></svg>
+      <span class="vh">Menu</span>
+    </button>
+  </div>
+  <nav class="menu d" id="menu" aria-label="Menu" hidden>
+    <a href="#network">The network</a>
+    <a href="#learn">Free guides</a>
+    <a href="#levels">The three levels</a>
+    <a href="#count">Counting referrals</a>
+    <a href="#free">How it stays free</a>
+    <a href="#fund">Newcomer assistance</a>
+    <a href="#partners">Professionals</a>
+    <a href="#join">{{HEAD_JOIN}}</a>
+    <a data-lang-switch href="es/" hreflang="es" lang="es">Español</a>
+  </nav>
+</header>
+{{NOTICE}}
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy" id="hero-copy">
+      <h1 class="d"><span>A free network</span> <span>to start, run</span> <span>and grow</span> <span>a business.</span></h1>
+      <p class="lede">Our mission is to make it easier for anyone to start, operate and grow a business. We do it with a free network of local businesses that send each other customers, and with free guides for everyone.</p>
+      <p class="cta"><a class="btn y" href="#join">{{HERO_JOIN}}</a><a class="btn w" href="#network">What members get</a></p>
+    </div>
+  </div>
+  <figure class="net" id="net">
+    <div class="net-view" id="net-view">
+      <div class="net-stage" id="net-stage">
+{{NET_LINKS}}
+{{TAGS}}
+      </div>
+    </div>
+    <p class="vh" id="net-status" role="status"></p>
+    <script type="application/json" id="net-data">{{NET_DATA}}</script>
+    <figcaption class="net-cap" id="net-cap"><b id="net-log">{{NET_LOG}}</b> <span>A made-up neighborhood. <span class="net-how" id="net-how">Tap a business to send a neighbor work.</span></span></figcaption>
+  </figure>
+</section>
+
+<section class="band sheet" id="network">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">Send a neighbor work. See what comes back.</h2>
+      <p>Members send each other customers and work together on jobs. Membership is free and stays free. A referral here is a real customer: members do not swap links or trade reviews.</p>
+    </div>
+    <ul class="facts flat four" id="network-gets">
+{{NETWORK_GETS}}
+    </ul>
+    <p><a class="btn" href="directory.html">See the member directory</a> <a class="btn" href="account.html">List your business</a></p>
+    <p class="after">For now, members anywhere can list their business and send referrals. Every listing is checked by a partner before it shows, and nothing is counted in money. The <a href="academy/">guides</a> are open to people anywhere.</p>
+  </div>
+</section>
+
+<section class="band" id="learn">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">Free guides and tools, for anyone</h2>
+      <p>The Academy holds what we learn, written so you can do it yourself. It is free, and open to people anywhere. The first 46 guides are published as <b>drafts</b>: none has been checked by a professional or tested by a business owner yet, so they are not legal, tax or financial advice. Each guide says what has been checked.</p>
+      <p><a class="btn" href="academy/">Open the Academy</a> <a class="btn" href="blueprints/">See the draft Blueprints</a></p>
+    </div>
+    <ul class="shelves" id="shelves">
+{{SHELVES}}
+    </ul>
+    <p class="after">The guides are free. Some of the software and equipment they describe is sold by other companies and has its own cost. Each guide will say so.</p>
+  </div>
+</section>
+
+<section class="band ink" id="levels">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">Three levels of help</h2>
+      <p>Every business is a network member first. The levels differ only in how much of the work you want to do yourself.</p>
+    </div>
+    <ul class="tiers">
+{{LEVELS}}
+    </ul>
+    <ul class="facts dark" id="level-rules">
+      <li><b>Quoted for your business</b><span>There is no fixed price yet. Send a request and a partner replies with a quote for your business before anything is set up or billed.</span></li>
+      <li><b>No promises beyond the quote</b><span>What is written here describes the aim. What you get is what your quote says.</span></li>
+      <li><b>Stay free as long as you like</b><span>You never need a paid level to be a member.</span></li>
+    </ul>
+    <form class="panel jn-form" id="request-form" data-relay="{{RELAY_URL}}" novalidate>
+      <div>
+        <h3 class="jn-h" id="request-h">Request Growing or Run</h3>
+        <p class="hint">A partner replies with a quote for your business. Nothing is set up or billed until you agree to it.</p>
+      </div>
+      <div class="jn-fields">
+        <div class="jn-f"><label for="rq-level">Which level</label>
+        <select class="inp" id="rq-level"><option value="growing">Growing: get the systems</option><option value="run">Run: we run them for you</option></select></div>
+        <div class="jn-f"><label for="rq-name">Your name</label>
+        <input class="inp" id="rq-name" type="text" autocomplete="name" maxlength="80"></div>
+        <div class="jn-f"><label for="rq-biz">Business name <span>(optional)</span></label>
+        <input class="inp" id="rq-biz" type="text" autocomplete="organization" maxlength="120"></div>
+        <div class="jn-f"><label for="rq-email">Email</label>
+        <input class="inp" id="rq-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"></div>
+        <div class="jn-f"><label for="rq-phone">Phone <span>(optional)</span></label>
+        <input class="inp" id="rq-phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        <div class="jn-f jn-wide"><label for="rq-note">What would help most <span>(optional)</span></label>
+        <textarea class="inp" id="rq-note" rows="3" maxlength="1500"></textarea></div>
+      </div>
+      <label class="want" for="rq-ok"><input type="checkbox" id="rq-ok"> I agree that the Network keeps these details to answer this request.</label>
+      <div class="hp" aria-hidden="true"><label for="rq-web">Leave this empty</label><input id="rq-web" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="rq-err" role="alert" hidden></p>
+      <button class="btn" id="rq-go" type="submit">Send the request</button>
+      <p class="hint" id="rq-done" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+
+<section class="band sheet" id="count">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">How referrals are counted and checked</h2>
+      <p>Only what the network really sent you is counted. Four different things are counted, each with its own proof, and they are never added together. This is how it will work once the network opens.</p>
+      {{MARK_SOON}}
+    </div>
+    <div class="count">
+      <div class="count-l">
+        <ul class="flow kinds" id="proof-kinds">
+{{PROOF_KINDS}}
+        </ul>
+        <ul class="facts" id="count-rules">
+{{RULES}}
+        </ul>
+      </div>
+{{STATEMENT}}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="free">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">How the network stays free</h2>
+      <p>Free membership is not a trial. This is how we mean to pay for it, and what we mean to give back.</p>
+    </div>
+    <ul class="facts flat onblue" id="stays-free">
+{{STAYS_FREE}}
+    </ul>
+  </div>
+</section>
+
+<section class="band pop" id="fund">
+  <div class="wrap fund">
+    <div>
+      <div class="band-head" id="fund-head">
+        <h2 class="d">Newcomer assistance</h2>
+        <p>A fund for people starting a business who cannot yet pay for the basics. It is separate from the three levels.</p>
+        {{MARK_OFF}}
+      </div>
+      <ul class="facts" id="fund-facts">
+{{FUND_FACTS}}
+      </ul>
+      <dl class="fund-tot">
+        <div><dt>In the fund so far</dt><dd class="d" id="fund-in">{{FUND_IN}}</dd></div>
+        <div><dt>Starts paid for</dt><dd class="d" id="fund-starts">{{FUND_STARTS}}</dd></div>
+      </dl>
+      <p class="fund-asof">{{FUND_ASOF}}</p>
+    </div>
+    <div class="box" id="sponsor">
+      <h3 class="d">Sponsoring a newcomer</h3>
+      <p>A sponsor pays for the services one new business receives, and is shown what the money paid for. Sponsorship is not open, and no money is taken today.</p>
+      {{MARK_OFF}}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="partners">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="d">When you need a professional</h2>
+      <p>The network teaches and connects. Some work still needs a person with the right license or the right skills.</p>
+    </div>
+    <div class="pair">
+      <div class="pair-l" id="partner-list">
+        <h3 class="d">Licensed professionals</h3>
+        <p>For the work below, the network will point members to qualified people. It will not try to replace them with software.</p>
+        <ul class="chips" id="partner-kinds">
+{{PARTNER_KINDS}}
+        </ul>
+        {{MARK_SOON}}
+        <p>No partners are listed yet.</p>
+      </div>
+      <img class="neighbors" src="assets/neighbors.webp" width="1536" height="1024" loading="lazy" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="band sheet" id="join">
+  <div class="wrap join">
+    <div>
+{{JOIN_HEAD}}
+      <noscript><p class="demo">This form needs JavaScript. Turn it on in your browser and load the page again.</p></noscript>
+    </div>
+    <div>
+      <form class="panel jn-form" id="join-form" data-relay="{{RELAY_URL}}" novalidate>
+        <div>
+          <p class="jn-h">{{ABOUT}}</p>
+{{SAMPLE_NOTE}}          <div class="jn-fields">
+            <div class="jn-f"><label for="jn-name">Your name</label>
+            <input class="inp" id="jn-name" type="text" autocomplete="name" maxlength="80" aria-describedby="jn-name-err{{S_SAID}}"{{S_NAME}}>
+            <p class="err" id="jn-name-err" hidden>Enter your name.</p></div>
+            <div class="jn-f"><label for="jn-biz">Business name <span>(optional)</span></label>
+            <input class="inp" id="jn-biz" type="text" autocomplete="organization" maxlength="120"{{S_BIZ}}></div>
+            <div class="jn-f"><label for="jn-trade">Trade <span>(optional)</span></label>
+            <select class="inp" id="jn-trade"{{S_TRADE}}>
+              <option value="">Pick one</option>
+{{TRADES}}
+            </select></div>
+            <div class="jn-f"><label for="jn-town">Town or zip code <span>(optional)</span></label>
+            <input class="inp" id="jn-town" type="text" autocomplete="address-level2" maxlength="80"{{S_TOWN}}></div>
+            <div class="jn-f"><label for="jn-phone">Phone</label>
+            <input class="inp" id="jn-phone" type="tel" autocomplete="tel" maxlength="40" aria-describedby="jn-reach-hint jn-reach-err jn-phone-err"{{S_PHONE}}>
+            <p class="err" id="jn-phone-err" hidden>Enter the full phone number, with its area code.</p></div>
+            <div class="jn-f"><label for="jn-email">Email</label>
+            <input class="inp" id="jn-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="jn-reach-hint jn-email-err"{{S_EMAIL}}>
+            <p class="err" id="jn-email-err" hidden>Enter an email address, such as name@example.com.</p></div>
+            <div class="jn-wide">
+              <p class="hint" id="jn-reach-hint">Give a phone number, an email, or both.</p>
+              <p class="err" id="jn-reach-err" hidden>Enter a phone number or an email.</p>
+            </div>
+          </div>
+        </div>
+        <fieldset class="wants" id="jn-consents">
+          <legend>Your choices</legend>
+          <p class="hint">Each one is separate, and none is needed to join.</p>
+{{CONSENTS}}
+        </fieldset>
+        <fieldset class="wants" id="jn-waits">
+          <legend>Waiting lists <span>(optional)</span></legend>
+{{WAITLISTS}}
+        </fieldset>
+        <div class="hp" aria-hidden="true"><label for="jn-web">Leave this empty</label><input id="jn-web" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="err" id="jn-err" role="alert" hidden></p>
+        <p class="hint" id="jn-consent">{{JOIN_HINT}}</p>
+        <button class="btn" id="jn-go" type="submit" aria-describedby="jn-consent">{{JOIN_GO}}</button>
+      </form>
+      <div class="panel done" id="jn-done" hidden>
+        <span class="saved" id="jn-done-tag"></span>
+        <h3 class="d" id="jn-done-h" tabindex="-1"></h3>
+        <p class="when" id="jn-done-next"></p>
+        <dl>
+          <div><dt>Name</dt><dd id="jn-f-name"></dd></div>
+          <div id="jn-f-biz-row"><dt>Business</dt><dd id="jn-f-biz"></dd></div>
+          <div><dt id="jn-f-reach-dt"></dt><dd id="jn-f-reach"></dd></div>
+          <div><dt>Your choices</dt><dd id="jn-f-choices"></dd></div>
+        </dl>
+        <button class="btn alt" id="jn-back" type="button">Back to the form</button>
+      </div>
+    </div>
+    <form class="panel jn-form" id="ask-form" data-relay="{{RELAY_URL}}" novalidate>
+      <div>
+        <h3 class="jn-h" id="ask-h">Ask a question, or ask for a call</h3>
+        <p class="hint">A partner answers by email or phone.</p>
+      </div>
+      <div class="jn-fields">
+        <div class="jn-f"><label for="aq-kind">What you need</label>
+        <select class="inp" id="aq-kind"><option value="question">An answer to a question</option><option value="call">A call back</option></select></div>
+        <div class="jn-f"><label for="aq-name">Your name <span>(optional)</span></label>
+        <input class="inp" id="aq-name" type="text" autocomplete="name" maxlength="80"></div>
+        <div class="jn-f"><label for="aq-email">Email</label>
+        <input class="inp" id="aq-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"></div>
+        <div class="jn-f"><label for="aq-phone">Phone</label>
+        <input class="inp" id="aq-phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        <div class="jn-f jn-wide"><label for="aq-msg">Your question</label>
+        <textarea class="inp" id="aq-msg" rows="3" maxlength="1500"></textarea></div>
+        <div class="jn-f jn-wide"><label for="aq-times">Good times to call <span>(for a call)</span></label>
+        <input class="inp" id="aq-times" type="text" maxlength="300"></div>
+      </div>
+      <p class="hint">Give an email or a phone number, or both. We use them only to answer you.</p>
+      <div class="hp" aria-hidden="true"><label for="aq-web">Leave this empty</label><input id="aq-web" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="err" id="aq-err" role="alert" hidden></p>
+      <button class="btn" id="aq-go" type="submit">Send</button>
+      <p class="hint" id="aq-done" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap{{FOOT_CLASS}}">
+    <div>
+      <h2 class="d">Impact Business Network</h2>
+      <p>A free network for starting, running and growing a business.</p>
+    </div>
+    <div>
+      <h2 class="d">On this page</h2>
+      <ul>
+        <li><a href="#network">The free network</a></li>
+        <li><a href="directory.html">Member directory</a></li>
+        <li><a href="#learn">Free guides and tools</a></li>
+        <li><a href="academy/">The Academy (draft guides)</a></li>
+        <li><a href="#levels">The three levels</a></li>
+        <li><a href="#count">How referrals are counted</a></li>
+        <li><a href="#free">How it stays free</a></li>
+        <li><a href="#fund">Newcomer assistance</a></li>
+        <li><a href="#partners">Professionals</a></li>
+        <li><a href="#join">Joining</a></li>
+        <li><a href="#ask-form">Ask a question</a></li>
+        <li><a href="account.html">Your account and requests</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="d">Other websites</h2>
+      <ul>
+        <li><a href="https://lasting-oasis.github.io/Impact-Business-School/">Impact Business School</a></li>
+        <li><a href="{{SOLUTIONS_URL}}">Impact Business Solutions</a></li>
+      </ul>
+    </div>
+{{CONTACT}}
+    <p class="fine">As of {{AS_OF}}. Nothing on this page is an offer, a price or a promise of results. Anything marked {{PLANNED}} is a plan.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  function all(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel));}
+
+  /* ---------- Menu (phones) ---------- */
+  var menuBtn=$('menu-btn'),menu=$('menu');
+  function setMenu(open){menuBtn.setAttribute('aria-expanded',String(open));menu.hidden=!open;}
+  menuBtn.addEventListener('click',function(){setMenu(menuBtn.getAttribute('aria-expanded')!=='true');});
+  menu.addEventListener('click',function(e){if(e.target.closest('a')){setMenu(false);}});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&menuBtn.getAttribute('aria-expanded')==='true'){setMenu(false);menuBtn.focus();}
+  });
+
+  /* ---------- Joining ----------
+     With no relay address there is no enrollment. The form is then a preview: it sends and saves nothing,
+     and what it shows afterwards says so before anything else. */
+  var form=$('join-form'),relay=(form.getAttribute('data-relay')||'').replace(/\/$/,'');
+  var go=$('jn-go'),goLabel=go.textContent,err=$('jn-err'),done=$('jn-done');
+  var boxes=all('input[type="checkbox"]',form);
+  var EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var busy=false,sent=false;
+
+  function val(id){return $(id).value.trim();}
+  function digits(s){return s.replace(/\D/g,'').length;}
+  function mark(input,messageId,bad){input.setAttribute('aria-invalid',String(bad));$(messageId).hidden=!bad;return !bad;}
+  function named(prefix){return boxes.filter(function(b){return b.id.indexOf(prefix+'-')===0;});}
+  /* The choices in the visitor's own words: the label of each box they ticked. */
+  function choices(){
+    var said=boxes.filter(function(b){return b.checked;}).map(function(b){
+      return form.querySelector('label[for="'+b.id+'"]').textContent.trim();
+    });
+    return said.length?said.join('. ')+'.':'None ticked.';
+  }
+
+  function checkForm(){
+    var name=$('jn-name'),phone=$('jn-phone'),mail=$('jn-email');
+    var hasPhone=!!val('jn-phone'),hasMail=!!val('jn-email');
+    var okName=mark(name,'jn-name-err',!val('jn-name'));
+    var okPhone=mark(phone,'jn-phone-err',hasPhone&&digits(phone.value)<10);
+    var okMail=mark(mail,'jn-email-err',hasMail&&!EMAIL.test(val('jn-email')));
+    var okReach=hasPhone||hasMail;
+    $('jn-reach-err').hidden=okReach;
+    if(!okReach){phone.setAttribute('aria-invalid','true');}
+    var first=!okName?name:!okReach?phone:!okPhone?phone:!okMail?mail:null;
+    if(first){first.focus();}
+    return !first;
+  }
+  /* A message goes away as soon as its field is put right. */
+  $('jn-name').addEventListener('input',function(){
+    if(!$('jn-name-err').hidden&&val('jn-name')){mark(this,'jn-name-err',false);}
+  });
+  ['jn-phone','jn-email'].forEach(function(id){$(id).addEventListener('input',function(){
+    var phone=$('jn-phone'),mail=$('jn-email'),hasPhone=!!val('jn-phone'),hasMail=!!val('jn-email');
+    if(!$('jn-reach-err').hidden&&(hasPhone||hasMail)){$('jn-reach-err').hidden=true;phone.setAttribute('aria-invalid','false');}
+    if(!$('jn-phone-err').hidden&&(!hasPhone||digits(phone.value)>=10)){mark(phone,'jn-phone-err',false);}
+    if(!$('jn-email-err').hidden&&(!hasMail||EMAIL.test(val('jn-email')))){mark(mail,'jn-email-err',false);}
+  });});
+
+  /* Everything typed is put on the page with textContent, so it can only ever be text. */
+  function showDone(body,reply){
+    var live=!!reply,next;
+    if(live){
+      next='We’ll get in touch to confirm your membership.';
+      if(typeof reply.id==='string'&&reply.id){next+=' Your request number is '+reply.id+'.';}
+    }else{
+      next='Enrollment is not open yet. This is what a request would say. The details are made up.';
+    }
+    $('jn-done-tag').textContent=live?'Request sent':'Preview only';
+    $('jn-done-h').textContent=live?'You asked to join':'Nothing was sent, and you are not a member';
+    $('jn-done-next').textContent=next;
+    $('jn-f-name').textContent=body.name;
+    $('jn-f-biz').textContent=body.business;
+    $('jn-f-biz-row').hidden=!body.business;
+    $('jn-f-reach-dt').textContent=live?'We’ll reach you at':'How the member would be reached';
+    $('jn-f-reach').textContent=[body.phone,body.email].filter(Boolean).join(' or ');
+    $('jn-f-choices').textContent=choices();
+    sent=live;
+    form.hidden=true;
+    done.hidden=false;
+    try{$('jn-done-h').focus();}catch(x){}
+  }
+  function backToForm(){
+    if(sent){form.reset();sent=false;}
+    done.hidden=true;
+    form.hidden=false;
+  }
+  $('jn-back').addEventListener('click',function(){backToForm();try{$('jn-name').focus();}catch(x){}});
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(busy||!checkForm()){return;}
+    var body={
+      name:val('jn-name'),business:val('jn-biz'),trade:$('jn-trade').value,town:val('jn-town'),
+      phone:val('jn-phone'),email:val('jn-email')
+    };
+    /* Each consent is sent as its own yes or no, exactly as ticked. */
+    named('ok').forEach(function(b){body[b.value]=b.checked;});
+    body.waitlist=named('wait').filter(function(b){return b.checked;}).map(function(b){return b.value;});
+    body.website=$('jn-web').value;
+    err.hidden=true;
+    if(!relay){showDone(body,null);return;}
+    busy=true;go.disabled=true;go.textContent='Sending…';
+    var stop=window.AbortController?new AbortController():null;
+    var timer=stop?setTimeout(function(){stop.abort();},15000):0;
+    fetch(relay+'/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:stop?stop.signal:undefined})
+      .then(function(r){return r.json().then(function(b){return {ok:r.ok,b:b||{}};},function(){return {ok:false,b:{}};});})
+      .then(function(res){
+        if(!res.ok||!res.b.ok){
+          var refusal=new Error(typeof res.b.error==='string'?res.b.error:'');
+          refusal.fromRelay=true;
+          throw refusal;
+        }
+        showDone(body,res.b);
+      })
+      .catch(function(x){
+        err.textContent=(x&&x.fromRelay&&TL(x.message))||'We couldn’t send your request. Check your connection and try again.';
+        err.hidden=false;
+      })
+      .then(function(){clearTimeout(timer);busy=false;go.disabled=false;go.textContent=goLabel;});
+  });
+})();
+</script>
+<script>
+/* Growing and Run requests. Sends only when the relay is set; the person gets a private tracker link back. */
+(function(){
+  var f=document.getElementById('request-form');if(!f){return;}
+  var relay=(f.getAttribute('data-relay')||'').replace(/\/$/,''),err=document.getElementById('rq-err'),go=document.getElementById('rq-go'),done=document.getElementById('rq-done');
+  function v(id){return document.getElementById(id).value.trim();}
+  if(!relay){go.disabled=true;go.textContent='Requests open soon';}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();err.hidden=true;
+    if(!relay){return;}
+    var body={level:v('rq-level'),name:v('rq-name'),business:v('rq-biz'),email:v('rq-email'),phone:v('rq-phone'),note:v('rq-note'),
+              consent:document.getElementById('rq-ok').checked,website:v('rq-web')};
+    if(!body.name){err.textContent='Enter your name.';err.hidden=false;return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='Enter an email address, such as name@example.com. It is how you follow your request.';err.hidden=false;return;}
+    if(!body.consent){err.textContent='Tick the box to agree that we keep these details to answer your request.';err.hidden=false;return;}
+    go.disabled=true;go.textContent='Sending\u2026';
+    fetch(relay+'/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(b){
+        if(!b||!b.ok){throw new Error(b&&b.error);}
+        f.querySelectorAll('.jn-fields,.want,#rq-go').forEach(function(x){x.hidden=true;});
+        done.textContent='';done.appendChild(document.createTextNode('Thank you. Your request '+b.id+' is in. A partner will reply with a quote. '));
+        var a=document.createElement('a');a.href=b.track;a.textContent='Follow your request';done.appendChild(a);
+        done.appendChild(document.createTextNode(' (keep this link to yourself), or sign in on your account page with the same email.'));done.hidden=false;
+      })
+      .catch(function(x){err.textContent=TL(x&&x.message)||'We could not send your request. Check your connection and try again.';err.hidden=false;go.disabled=false;go.textContent='Send the request';});
+  });
+})();
+</script>
+<script>
+/* Questions and call requests. */
+(function(){
+  var f=document.getElementById('ask-form');if(!f){return;}
+  var relay=(f.getAttribute('data-relay')||'').replace(/\/$/,''),err=document.getElementById('aq-err'),go=document.getElementById('aq-go'),done=document.getElementById('aq-done');
+  function v(id){return document.getElementById(id).value.trim();}
+  if(!relay){go.disabled=true;go.textContent='Questions open soon';}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();err.hidden=true;
+    if(!relay){return;}
+    var body={kind:v('aq-kind'),name:v('aq-name'),email:v('aq-email'),phone:v('aq-phone'),message:v('aq-msg'),times:v('aq-times'),website:v('aq-web')};
+    if(!body.email&&!body.phone){err.textContent='Add an email or a phone number so we can answer you.';err.hidden=false;return;}
+    if(body.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='Check the email address, such as name@example.com.';err.hidden=false;return;}
+    if(body.kind==='question'&&!body.message){err.textContent='Write your question.';err.hidden=false;return;}
+    go.disabled=true;go.textContent='Sending\u2026';
+    fetch(relay+'/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(b){
+        if(!b||!b.ok){throw new Error(b&&b.error);}
+        f.querySelectorAll('.jn-fields,#aq-go').forEach(function(x){x.hidden=true;});
+        done.textContent='Thank you. Your message '+b.id+' is in, and a partner will answer you.';done.hidden=false;
+      })
+      .catch(function(x){err.textContent=TL(x&&x.message)||'We could not send your message. Check your connection and try again.';err.hidden=false;go.disabled=false;go.textContent='Send';});
+  });
+})();
+</script>
+<script src="{{THREE}}"></script>
+<script>
+{{NETWORK}}
+</script>
+
+<script>document.querySelectorAll('[data-lang-switch]').forEach(function(a){a.addEventListener('click',function(){a.href=a.href.split(/[?#]/)[0]+location.search+location.hash;});});</script>
+</body>
+</html>
